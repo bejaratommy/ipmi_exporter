@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"net"
 	"os"
 	"os/exec"
 	"regexp"
@@ -500,4 +501,31 @@ func GetSELEvents(ipmiOutput Result) ([]SELEventData, error) {
 		})
 	}
 	return events, nil
+}
+
+// GetLANConfig reads the addresses from ipmi-config's Lan_Conf checkout.
+func GetLANConfig(result Result) (string, string, error) {
+	if result.err != nil {
+		return "", "", result.err
+	}
+	var ip, mac string
+	for line := range strings.SplitSeq(string(result.output), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 {
+			continue
+		}
+		switch fields[0] {
+		case "IP_Address":
+			ip = fields[1]
+		case "MAC_Address":
+			mac = fields[1]
+		}
+	}
+	if net.ParseIP(ip) == nil {
+		return "", "", errors.New("missing or invalid Lan_Conf IP_Address")
+	}
+	if _, err := net.ParseMAC(mac); err != nil {
+		return "", "", errors.New("missing or invalid Lan_Conf MAC_Address")
+	}
+	return ip, mac, nil
 }

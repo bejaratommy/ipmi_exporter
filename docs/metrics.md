@@ -30,10 +30,18 @@ These metrics provide data about the scrape itself:
      (see below) will not be available
    - `sel-events`: collects metrics for user-defined events in system event log
       (SEL). If it fails, SEL entries metrics (see below) will not be available
+   - `config`: collects the BMC LAN IP and MAC addresses via FreeIPMI
    - `sm-lan-mode`: collects the "LAN mode" setting in the current BMC config.
      If it fails, the LAN mode metric (see below) will not be available
  - `ipmi_scrape_duration_seconds` is the amount of time it took to retrieve the
    data
+
+## BMC LAN configuration
+
+Add `config` to the module's `collectors` list to expose
+`ipmi_config_info{lan_ip_address="192.0.2.1",bmc_mac_address="02:00:00:00:00:01"} 1`.
+This optional collector runs `ipmi-config --checkout --section=Lan_Conf`
+and requires both addresses. It is unavailable in native mode.
 
 ## BMC info
 
