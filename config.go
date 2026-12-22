@@ -108,6 +108,11 @@ func (c CollectorName) GetInstance() (collector, error) {
 			return ChassisNativeCollector{}, nil
 		}
 		return ChassisCollector{}, nil
+	case ConfigCollectorName:
+		if *nativeIPMI {
+			return nil, fmt.Errorf("config collector requires FreeIPMI")
+		}
+		return ConfigCollector{}, nil
 	case SMLANModeCollectorName:
 		if *nativeIPMI {
 			return SMLANModeNativeCollector{}, nil

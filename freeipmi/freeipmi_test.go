@@ -177,3 +177,27 @@ func TestGetValueReplacesInvalidUTF8(t *testing.T) {
 		t.Errorf("timer use %q is not valid UTF-8", use)
 	}
 }
+
+func TestGetLANConfig(t *testing.T) {
+	const output = `Section Lan_Conf
+    # IP_Address 192.0.2.2
+    IP_Address_Source Static
+    IP_Address    192.0.2.1
+    MAC_Address   02:00:00:00:00:01
+    Default_Gateway_IP_Address 192.0.2.254
+EndSection`
+	ip, mac, err := GetLANConfig(Result{output: []byte(output)})
+	if err != nil || ip != "192.0.2.1" || mac != "02:00:00:00:00:01" {
+		t.Fatalf("got %q, %q, %v", ip, mac, err)
+	}
+	for _, result := range []Result{
+		{output: []byte(output), err: context.DeadlineExceeded},
+		{output: []byte("IP_Address 192.0.2.1")},
+		{output: []byte("MAC_Address 02:00:00:00:00:01")},
+		{output: []byte("IP_Address unknown\nMAC_Address 02:00:00:00:00:01")},
+	} {
+		if _, _, err := GetLANConfig(result); err == nil {
+			t.Fatalf("expected error for %q", result.output)
+		}
+	}
+}

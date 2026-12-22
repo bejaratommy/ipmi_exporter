@@ -1,5 +1,7 @@
 ## next
 
+* Add an optional FreeIPMI `config` collector for BMC LAN IP and MAC addresses
+
 ## 1.11.1 / 2026-12-15
 
 * Fix container publish for armv7 (#402)
